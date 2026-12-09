@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { REAL_LIFE_EXAMPLES } from '../../data/realLifeExamples.js';
 import * as cachingConfig from './beginner/caching-load-balancing/config.js';
 import * as cachingModel from './beginner/caching-load-balancing/model.js';
 import * as htmlConfig from './beginner/html-playground/config.js';
@@ -21,6 +22,10 @@ import * as cicdConfig from './advanced/cicd-pipeline-simulator/config.js';
 import * as cicdModel from './advanced/cicd-pipeline-simulator/model.js';
 import * as systemDesignConfig from './advanced/system-design-playground/config.js';
 import * as systemDesignModel from './advanced/system-design-playground/model.js';
+import * as restSocketsConfig from './intermediate/rest-vs-websockets-lab/config.js';
+import * as restSocketsModel from './intermediate/rest-vs-websockets-lab/model.js';
+import * as webSecurityConfig from './advanced/web-security-cors-csrf/config.js';
+import * as webSecurityModel from './advanced/web-security-cors-csrf/model.js';
 
 const INTERACTIVE_MODULES = [
   { config: htmlConfig, model: htmlModel },
@@ -33,6 +38,8 @@ const INTERACTIVE_MODULES = [
   { config: dockerConfig, model: dockerModel },
   { config: cicdConfig, model: cicdModel },
   { config: systemDesignConfig, model: systemDesignModel },
+  { config: restSocketsConfig, model: restSocketsModel },
+  { config: webSecurityConfig, model: webSecurityModel },
 ];
 
 export const WEB_DEVELOPMENT_MODULES = [
@@ -40,9 +47,13 @@ export const WEB_DEVELOPMENT_MODULES = [
   ...INTERACTIVE_MODULES,
 ];
 
-export const WEB_DEVELOPMENT_TOPICS = WEB_DEVELOPMENT_MODULES.map(
-  ({ config }) => config.CONFIG
-).sort((first, second) => first.order - second.order);
+export const WEB_DEVELOPMENT_TOPICS = WEB_DEVELOPMENT_MODULES.map(({ config }) => ({
+  ...config.CONFIG,
+  realLifeExample:
+    config.CONFIG.realLifeExample ||
+    REAL_LIFE_EXAMPLES[config.CONFIG.id] ||
+    config.CONFIG.analogy,
+})).sort((first, second) => first.order - second.order);
 
 export const DEFAULT_PARAMS = Object.fromEntries(
   WEB_DEVELOPMENT_MODULES.map(({ config }) => [
@@ -76,6 +87,8 @@ export const LAZY_CANVAS_2D = {
       lazy(() => import('../shared/InteractiveCanvas2D.jsx')),
     ])
   ),
+  'rest-vs-websockets-lab': lazy(() => import('./shared/WebTopicCanvas2D.jsx')),
+  'web-security-cors-csrf': lazy(() => import('./shared/WebTopicCanvas2D.jsx')),
 };
 
 export const LAZY_SCENE_3D = {
@@ -88,4 +101,6 @@ export const LAZY_SCENE_3D = {
       lazy(() => import('../shared/InteractiveScene3D.jsx')),
     ])
   ),
+  'rest-vs-websockets-lab': lazy(() => import('./shared/WebTopicScene3D.jsx')),
+  'web-security-cors-csrf': lazy(() => import('./shared/WebTopicScene3D.jsx')),
 };

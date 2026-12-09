@@ -72,6 +72,9 @@ export function createWebTopic(definition) {
     },
     keyParameters: sliders.map(({ label }) => label),
     analogy: bilingual(definition.analogy),
+    realLifeExample: definition.realLifeExample
+      ? bilingual(definition.realLifeExample)
+      : undefined,
     sliders,
     presets,
     inBrief: {

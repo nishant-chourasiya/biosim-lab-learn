@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { REAL_LIFE_EXAMPLES } from '../../data/realLifeExamples.js';
 import * as indexingConfig from './intermediate/db-indexing-queries/config.js';
 import * as indexingModel from './intermediate/db-indexing-queries/model.js';
 import * as transactionsConfig from './advanced/db-transactions-locks/config.js';
@@ -15,6 +16,10 @@ import * as compilerConfig from './compiler-design-simulator/config.js';
 import * as compilerModel from './compiler-design-simulator/model.js';
 import * as mlConfig from './ai-ml-playground/config.js';
 import * as mlModel from './ai-ml-playground/model.js';
+import * as sortingConfig from './sorting-pathfinding-visualizer/config.js';
+import * as sortingModel from './sorting-pathfinding-visualizer/model.js';
+import * as deadlockConfig from './deadlock-thread-sync/config.js';
+import * as deadlockModel from './deadlock-thread-sync/model.js';
 
 export const COMPUTER_SCIENCE_MODULES = [
   { config: indexingConfig, model: indexingModel },
@@ -25,11 +30,17 @@ export const COMPUTER_SCIENCE_MODULES = [
   { config: queryConfig, model: queryModel },
   { config: compilerConfig, model: compilerModel },
   { config: mlConfig, model: mlModel },
+  { config: sortingConfig, model: sortingModel },
+  { config: deadlockConfig, model: deadlockModel },
 ];
 
-export const COMPUTER_SCIENCE_TOPICS = COMPUTER_SCIENCE_MODULES.map(
-  ({ config }) => config.CONFIG
-).sort((first, second) => first.order - second.order);
+export const COMPUTER_SCIENCE_TOPICS = COMPUTER_SCIENCE_MODULES.map(({ config }) => ({
+  ...config.CONFIG,
+  realLifeExample:
+    config.CONFIG.realLifeExample ||
+    REAL_LIFE_EXAMPLES[config.CONFIG.id] ||
+    config.CONFIG.analogy,
+})).sort((first, second) => first.order - second.order);
 
 export const DEFAULT_PARAMS = Object.fromEntries(
   COMPUTER_SCIENCE_MODULES.map(({ config }) => [
@@ -60,6 +71,8 @@ export const LAZY_CANVAS_2D = {
   'database-query-practice': lazy(() => import('../shared/InteractiveCanvas2D.jsx')),
   'compiler-design-simulator': lazy(() => import('../shared/InteractiveCanvas2D.jsx')),
   'ai-ml-playground': lazy(() => import('../shared/InteractiveCanvas2D.jsx')),
+  'sorting-pathfinding-visualizer': lazy(() => import('./shared/ComputerScienceTopicCanvas2D.jsx')),
+  'deadlock-thread-sync': lazy(() => import('./shared/ComputerScienceTopicCanvas2D.jsx')),
   'db-indexing-queries': lazy(() =>
     import('./intermediate/db-indexing-queries/Canvas2D.jsx')
   ),
@@ -75,6 +88,8 @@ export const LAZY_SCENE_3D = {
   'database-query-practice': lazy(() => import('../shared/InteractiveScene3D.jsx')),
   'compiler-design-simulator': lazy(() => import('../shared/InteractiveScene3D.jsx')),
   'ai-ml-playground': lazy(() => import('../shared/InteractiveScene3D.jsx')),
+  'sorting-pathfinding-visualizer': lazy(() => import('./shared/ComputerScienceTopicScene3D.jsx')),
+  'deadlock-thread-sync': lazy(() => import('./shared/ComputerScienceTopicScene3D.jsx')),
   'db-indexing-queries': lazy(() =>
     import('./intermediate/db-indexing-queries/Scene3D.jsx')
   ),

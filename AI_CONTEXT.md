@@ -64,6 +64,7 @@ Generated `dist/`, installed `node_modules/`, and `.git/` are not source extensi
     ├── data/
     │   ├── subjects.js
     │   ├── curriculum.js
+    │   ├── realLifeExamples.js       # Bilingual everyday examples keyed by topic ID
     │   ├── catalogFilters.js
     │   ├── uiStrings.js
     │   └── topics.js                # Legacy data file; no active imports found
@@ -97,9 +98,9 @@ Whole-card launch is intentional behavior: topic cards/rows are keyboard-accessi
 
 ### Subject module directories and current registered modules
 
-Each subject-specific index/registry is authoritative. The repository currently has 42 registered topics; keep existing and legacy entries intact.
+Each subject-specific index/registry is authoritative. The repository currently has 49 registered topics; keep existing and legacy entries intact.
 
-- `src/modules/biology/` — `registry.js`, `index.js` re-export, and 15 module folders. Each module has `config.js`, `model.js`, `Canvas2D.jsx`, and `Scene3D.jsx`:
+- `src/modules/biology/` — `registry.js`, `index.js` re-export, and 16 module folders:
   - `osmosis-water-potential`
   - `enzyme-kinetics`
   - `cell-cycle-division`
@@ -115,7 +116,8 @@ Each subject-specific index/registry is authoritative. The repository currently 
   - `neuron-action-potential`
   - `cardiac-cycle-ecg`
   - `nephron-osmoregulation`
-- `src/modules/chemistry/` — `index.js`, eight registered modules:
+  - `nerve-impulse-synapse`
+- `src/modules/chemistry/` — `index.js`, ten registered modules:
   - `chemical-equilibrium`
   - `chemical-kinetics`
   - `ionic-equilibrium-ph`
@@ -124,20 +126,27 @@ Each subject-specific index/registry is authoritative. The repository currently 
   - `chemical-reaction-predictor`
   - `electrochemistry-lab`
   - `spectroscopy-ir-nmr-uv`
+  - `vsepr-hybridization`
+  - `colligative-properties-osmosis`
   - `shared/ChemistryCanvas2D.jsx` and `shared/ChemistryScene3D.jsx` provide reusable Chemistry views.
-- `src/modules/computer-science/` — `index.js`, eight registered modules:
+  - `shared/ChemistryTopicCanvas2D.jsx` and `shared/ChemistryTopicScene3D.jsx` animate the VSEPR and colligative-property modules.
+- `src/modules/computer-science/` — `index.js`, ten registered modules:
   - `data-structures-visualizer`
   - `os-scheduler-memory`
   - `networking-packet-flow`
   - `database-query-practice`
   - `compiler-design-simulator`
   - `ai-ml-playground`
+  - `sorting-pathfinding-visualizer`
+  - `deadlock-thread-sync`
   - Legacy topics `intermediate/db-indexing-queries` and `advanced/db-transactions-locks`.
-- `src/modules/web-development/` — `index.js`, 11 registered modules:
+  - `shared/ComputerScienceTopicCanvas2D.jsx` and `shared/ComputerScienceTopicScene3D.jsx` provide topic-specific animated views for the added algorithm and synchronization labs.
+- `src/modules/web-development/` — `index.js`, 13 registered modules:
   - `beginner/`: `html-playground`, `css-sandbox`, `javascript-practice`, and legacy `caching-load-balancing`
-  - `intermediate/`: `react-component-builder`, `api-integration-lab`, `authentication-simulator`
-  - `advanced/`: `mern-stack-project-lab`, `docker-deployment-lab`, `cicd-pipeline-simulator`, `system-design-playground`
+  - `intermediate/`: `react-component-builder`, `api-integration-lab`, `authentication-simulator`, `rest-vs-websockets-lab`
+  - `advanced/`: `mern-stack-project-lab`, `docker-deployment-lab`, `cicd-pipeline-simulator`, `system-design-playground`, `web-security-cors-csrf`
   - `shared/`: `topics.js`, `createWebTopic.js`, and `computeWebTopicModel.js`.
+  - `shared/WebTopicCanvas2D.jsx` and `shared/WebTopicScene3D.jsx` provide topic-specific animated views for real-time communication and web-security labs.
 - `src/modules/shared/` — shared interactive topic/model helpers and generic 2D/3D views (`createInteractiveTopic.js`, `computeInteractiveModel.js`, `InteractiveCanvas2D.jsx`, `InteractiveScene3D.jsx`), plus `systems/SystemsCanvas2D.jsx` and `systems/SystemsScene3D.jsx` used by existing systems topics.
 
 The Chemistry and Computer Science registries include older modules beyond the newly requested sets. Preserve them; do not replace a subject's module list with only a selected subset.
@@ -163,6 +172,7 @@ Treat these as shared infrastructure. Change them only when the request explicit
 
 - The target module folder under its existing subject directory.
 - The target subject's `registry.js` (Biology) or `index.js` (Chemistry, Computer Science, Web Development) for the minimal import, module-list, and view-map additions needed to register a new module.
+- `src/data/realLifeExamples.js` for the bilingual everyday example keyed by the topic ID. Ensure the subject registry exports it and the curriculum exposes it.
 - For Web Development topic definitions, `src/modules/web-development/shared/topics.js` and the existing per-level wrapper files.
 - Existing module configuration/content files when enriching that exact topic.
 
@@ -201,6 +211,7 @@ The established topic config shape includes:
   title: { en, hi },
   description: { en, hi },
   learningFocus: { en, hi },
+  realLifeExample: { en, hi },
   interactiveTypes?,
   keywords: { en, hi },
   tags: { en, hi },
@@ -227,6 +238,7 @@ For new interactive modules, preserve the current lab contract:
 - `inBrief` educational content in both languages: existing keys are `whatHappens`, `whyItMatters`, `homeostasis`, and `examTakeaway`; optional `keyRules` and `commonMistakes` are supported by the learning UI and are expected for newly enriched topics.
 - Three bilingual self-check questions, each with options, `correctIndex`, and an explanation.
 - A bilingual guided activity with steps and tutor guidance. Preserve applicable report, challenge, starter-code, and project-check fields.
+- A concise bilingual `realLifeExample`; the subject registries and curriculum expose it on every topic. `LearningSection.jsx` renders it beside the In Brief cards and falls back to the topic analogy if absent.
 
 The live controls read `topic.sliders` and `topic.presets`. Module parameter state is keyed by topic ID. Model dispatch receives the topic ID, params, and language (`en` or `hi`); the model returns `derived` data and `telemetry`. Do not change these shared interfaces to accommodate one module.
 
@@ -273,7 +285,7 @@ Explore topic cards, Simulation showcase cards, guided-path topic rows, and Real
    - **Computer Science:** create `src/modules/computer-science/<topic-id>/config.js` and `model.js`; register both and the 2D/3D mappings in `src/modules/computer-science/index.js`. Keep database and other legacy topics registered.
    - **Web Development:** place the module under `beginner/`, `intermediate/`, or `advanced/` using the existing `<topic-id>/config.js` and `model.js` wrappers. Add bilingual definition data to `src/modules/web-development/shared/topics.js` and register the wrapper/model in the appropriate list in `src/modules/web-development/index.js`. Preserve the builder's level, tier, activity, and bilingual mappings.
 4. **Implement and register the model and views.** Use module ID consistently in config, default parameter keys, model dispatch, and both lazy view maps. Ensure model output has four telemetry cards and controls/presets agree on parameter keys. Never implement only one view or leave a stale registry map.
-5. **Complete the learning metadata.** Include bilingual title, description, learning focus, keywords/tags, In Brief, three activity steps, tutor guidance, three presets, and three explained MCQs. Add formulas and common mistakes where relevant. Web Development definitions must use their existing paired-string format.
+5. **Complete the learning metadata.** Include bilingual title, description, learning focus, keywords/tags, `realLifeExample`, In Brief, three activity steps, tutor guidance, three presets, and three explained MCQs. Add formulas and common mistakes where relevant. Web Development definitions must use their existing paired-string format.
 6. **Verify data and launch paths.** Confirm the topic appears once in `CURRICULUM` under the correct subject and level; search its title and a domain-specific keyword; inspect its ordering in search results; confirm sidebar subject/tier grouping and active selection; click anywhere on its Explore/search card and verify the exact topic opens. Preserve Enter/Space launch behavior.
 7. **Verify the Lab.** Open both 2D and 3D views; exercise all three sliders and presets; confirm four telemetry values update; switch languages; complete the guided steps and quiz. Check console/runtime errors and cleanup when switching modules/views.
 8. **Run project checks.** Run `npm run build` and `git diff --check`. `package.json` currently has no dedicated lint or test script. Report any existing build warning separately from errors.

@@ -143,6 +143,71 @@ function calculate(id, params, language) {
       stages: ['Commit / tests', 'Build artifact', 'Canary / rollout'],
     };
   }
+  if (id === 'rest-vs-websockets-lab') {
+    const updateFrequency = clamp(read(params, 'updateFrequency', 5), 1, 30);
+    const activeClients = clamp(read(params, 'activeClients', 100), 1, 1000);
+    const payloadKB = clamp(read(params, 'payloadKB', 12), 1, 256);
+    const pollingRequests = updateFrequency * activeClients;
+    const pollingWait = 500 / updateFrequency;
+    const socketLatency = 45 + payloadKB * 0.35;
+    const pollingTraffic = pollingRequests * payloadKB / 1024;
+    const socketTraffic = updateFrequency * activeClients * payloadKB / 1024;
+    const overhead = pollingTraffic + activeClients * 0.004;
+    return {
+      metrics: [pollingRequests, activeClients, pollingWait, overhead],
+      values: [
+        `${pollingRequests.toLocaleString()} req/s polling`,
+        `${activeClients.toLocaleString()} open clients`,
+        `${pollingWait.toFixed(0)} ms avg poll wait`,
+        `${socketLatency.toFixed(0)} ms push estimate · ${socketTraffic.toFixed(1)} MB/s`,
+      ],
+      direction: overhead > 250
+        ? isHindi ? 'Polling request overhead अधिक है; connection capacity भी जाँचें' : 'Polling overhead is high; also check connection capacity'
+        : isHindi ? 'Update आवश्यकता के अनुसार protocol चुनें' : 'Choose the protocol to match update needs',
+      pollingRequests,
+      pollingWait,
+      socketLatency,
+      pollingTraffic,
+      socketTraffic,
+      stages: ['Client update need', 'HTTP polling / socket', 'Service fan-out'],
+    };
+  }
+  if (id === 'web-security-cors-csrf') {
+    const originPolicy = Math.round(clamp(read(params, 'originPolicy', 1), 0, 2));
+    const csrfChecks = clamp(read(params, 'csrfChecks', 85), 0, 100);
+    const requestBurst = clamp(read(params, 'requestBurst', 60), 1, 200);
+    const csrfRisk = 100 - csrfChecks;
+    const rateLimitCapacity = 80;
+    const excessRequests = Math.max(0, requestBurst - rateLimitCapacity);
+    const policyLabels = isHindi
+      ? ['Wildcard policy', 'Allowlist', 'केवल same-origin']
+      : ['Wildcard policy', 'Allowlist', 'Same-origin only'];
+    const outcome = originPolicy === 0
+      ? isHindi ? 'समीक्षा: wildcard बहुत व्यापक है' : 'Review: wildcard is broad'
+      : isHindi ? 'स्पष्ट origin policy' : 'Explicit origin policy';
+    const risk = clamp(csrfRisk * 0.65 + excessRequests * 0.45 + (originPolicy === 0 ? 20 : 0), 0, 100);
+    return {
+      metrics: [originPolicy, csrfChecks, requestBurst, risk],
+      values: [
+        policyLabels[originPolicy],
+        `${csrfChecks}% request-intent checks`,
+        `${requestBurst} req/s · ${excessRequests} above modeled limit`,
+        `${risk.toFixed(0)}% control review score`,
+      ],
+      direction: risk > 55
+        ? isHindi ? 'CSRF coverage, origin scope और burst response की समीक्षा करें' : 'Review CSRF coverage, origin scope, and burst handling'
+        : isHindi ? 'अलग-अलग सुरक्षा controls सक्रिय हैं' : 'Distinct defensive controls are in place',
+      originPolicy,
+      csrfChecks,
+      csrfRisk,
+      requestBurst,
+      rateLimitCapacity,
+      excessRequests,
+      risk,
+      policyLabels,
+      stages: ['Origin response policy', 'Request intent check', 'Rate-limit decision'],
+    };
+  }
 
   if (id !== 'system-design-playground') {
     throw new Error(`Unknown Web Development module: ${id}`);

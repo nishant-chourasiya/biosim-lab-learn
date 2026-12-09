@@ -66,6 +66,8 @@ export default function LearningSection({
       )
     : 0;
   const quizLocked = Boolean(topic.activity) && !activityComplete;
+  const realLifeExample =
+    topic.realLifeExample?.[language] || topic.analogy?.[language] || '';
 
   const briefCards = [
     {
@@ -150,6 +152,16 @@ export default function LearningSection({
             );
           })}
         </div>
+        {realLifeExample && (
+          <div className="mt-3.5 rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-3.5">
+            <h4 className="text-xs font-bold text-cyan-200">
+              {language === 'hi' ? 'आसान उदाहरण' : 'Simple Example'}
+            </h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              {realLifeExample}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Self-Check Quiz */}

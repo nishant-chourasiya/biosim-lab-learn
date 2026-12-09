@@ -3,6 +3,13 @@ import { TOPICS as BIOLOGY_TOPICS } from '../modules/biology/registry.js';
 import { CHEMISTRY_TOPICS } from '../modules/chemistry/index.js';
 import { COMPUTER_SCIENCE_TOPICS } from '../modules/computer-science/index.js';
 import { WEB_DEVELOPMENT_TOPICS } from '../modules/web-development/index.js';
+import { REAL_LIFE_EXAMPLES } from './realLifeExamples.js';
+
+const withRealLifeExample = (topic) => ({
+  ...topic,
+  realLifeExample:
+    topic.realLifeExample || REAL_LIFE_EXAMPLES[topic.id] || topic.analogy,
+});
 
 export const CURRICULUM_TIERS = [
   { id: 'basic', title: { en: 'Basic', hi: 'बुनियादी' } },
@@ -11,7 +18,9 @@ export const CURRICULUM_TIERS = [
 ];
 
 export const CURRICULUM = [
-  ...BIOLOGY_TOPICS.map((topic) => ({
+  ...BIOLOGY_TOPICS.map((rawTopic) => {
+    const topic = withRealLifeExample(rawTopic);
+    return ({
     ...topic,
     description:
       topic.description || topic.inBrief?.whatHappens || topic.analogy,
@@ -24,28 +33,34 @@ export const CURRICULUM = [
     level: topic.level || topic.tier,
     interactiveTypes: topic.interactiveTypes || ['simulation', 'visualizer'],
     status: 'available',
-  })),
-  ...CHEMISTRY_TOPICS.map((topic) => ({
+  }); }),
+  ...CHEMISTRY_TOPICS.map((rawTopic) => {
+    const topic = withRealLifeExample(rawTopic);
+    return ({
     ...topic,
     subjectId: 'chemistry',
     level: topic.level || topic.tier,
     interactiveTypes: topic.interactiveTypes || ['simulation', 'visualizer'],
     status: 'available',
-  })),
-  ...COMPUTER_SCIENCE_TOPICS.map((topic) => ({
+  }); }),
+  ...COMPUTER_SCIENCE_TOPICS.map((rawTopic) => {
+    const topic = withRealLifeExample(rawTopic);
+    return ({
     ...topic,
     subjectId: 'computer-science',
     level: topic.level || topic.tier,
     interactiveTypes: topic.interactiveTypes || ['simulation', 'visualizer'],
     status: 'available',
-  })),
-  ...WEB_DEVELOPMENT_TOPICS.map((topic) => ({
+  }); }),
+  ...WEB_DEVELOPMENT_TOPICS.map((rawTopic) => {
+    const topic = withRealLifeExample(rawTopic);
+    return ({
     ...topic,
     subjectId: 'web-development',
     level: topic.level || topic.tier,
     interactiveTypes: topic.interactiveTypes || ['simulation', 'visualizer'],
     status: 'available',
-  })),
+  }); }),
 ];
 
 export const CURRICULUM_BY_SUBJECT = Object.fromEntries(

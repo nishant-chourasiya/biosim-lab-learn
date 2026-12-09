@@ -10,6 +10,8 @@ const PREVIEW_NODES = {
   'docker-deployment-lab': ['Build', 'Image', 'Container'],
   'cicd-pipeline-simulator': ['Commit', 'Test', 'Build', 'Canary', 'Promote'],
   'system-design-playground': ['Client', 'Cache', 'Queue', 'Service', 'Replicas'],
+  'rest-vs-websockets-lab': ['Client', 'Polling / Socket', 'Update Service', 'Clients'],
+  'web-security-cors-csrf': ['Origin policy', 'CSRF check', 'Rate limiter', 'Resource'],
 };
 
 const CODE_CHECKS = {
@@ -23,6 +25,8 @@ const CODE_CHECKS = {
   'docker-deployment-lab': [/^\s*FROM\s/m, /^\s*COPY\s/m, /HEALTHCHECK|^\s*CMD\s/m],
   'cicd-pipeline-simulator': [/test/i, /build/i, /canary|rollback/i],
   'system-design-playground': [/cache/i, /queue/i, /replica|failure/i],
+  'rest-vs-websockets-lab': [/polling/i, /websocket/i, /backpressure|authenticate/i],
+  'web-security-cors-csrf': [/allowedOrigin/i, /validRequestIntent/i, /exceedsRateLimit|429/i],
 };
 
 function Preview({ topic, derived, language, codeLines }) {
