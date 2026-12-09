@@ -16,6 +16,7 @@ export default function LearningSection({
   language,
   isCompleted,
   onMarkCompleted,
+  activityComplete = true,
 }) {
   const t = UI_STRINGS[language];
   const [answers, setAnswers] = useState({});
@@ -64,6 +65,7 @@ export default function LearningSection({
         0
       )
     : 0;
+  const quizLocked = Boolean(topic.activity) && !activityComplete;
 
   const briefCards = [
     {
@@ -94,6 +96,28 @@ export default function LearningSection({
       icon: GraduationCap,
       color: 'text-rose-400 border-rose-500/30 bg-rose-500/10',
     },
+    ...(topic.inBrief.keyRules
+      ? [
+          {
+            key: 'keyRules',
+            title: t.keyRules,
+            text: topic.inBrief.keyRules[language],
+            icon: Scale,
+            color: 'text-violet-400 border-violet-500/30 bg-violet-500/10',
+          },
+        ]
+      : []),
+    ...(topic.inBrief.commonMistakes
+      ? [
+          {
+            key: 'commonMistakes',
+            title: t.commonMistakes,
+            text: topic.inBrief.commonMistakes[language],
+            icon: HelpCircle,
+            color: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -143,7 +167,13 @@ export default function LearningSection({
             </span>
           )}
         </div>
-        <p className="text-xs text-slate-400 mb-4">{t.quizSubtitle}</p>
+        <p className="text-xs text-slate-400 mb-4">
+          {quizLocked
+            ? language === 'en'
+              ? 'Complete the guided activity above to unlock this self-check quiz.'
+              : 'स्व-जाँच क्विज़ खोलने के लिए ऊपर की मार्गदर्शित गतिविधि पूरी करें।'
+            : t.quizSubtitle}
+        </p>
 
         <div className="space-y-4">
           {topic.quiz.map((q, qIdx) => {
@@ -187,7 +217,7 @@ export default function LearningSection({
                           name={`quiz-${topic.id}-${qIdx}`}
                           checked={checked}
                           onChange={() => handleSelect(qIdx, optIdx)}
-                          disabled={submitted}
+                          disabled={submitted || quizLocked}
                           className="accent-cyan-400"
                         />
                         <span className="flex-1">{opt}</span>
@@ -230,7 +260,8 @@ export default function LearningSection({
             <button
               type="button"
               onClick={handleCheck}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:opacity-95 transition shadow-[0_0_16px_rgba(6,182,212,0.3)]"
+              disabled={quizLocked}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:opacity-95 transition shadow-[0_0_16px_rgba(6,182,212,0.3)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t.checkAnswers}
             </button>

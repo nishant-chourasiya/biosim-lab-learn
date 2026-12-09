@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { DEFAULT_PARAMS, TOPIC_MAP } from '../modules/registry';
+import { CURRICULUM_TOPIC_MAP } from '../data/curriculum.js';
 
 const STORAGE_KEY = 'biosim_lab_progress_v1';
 
@@ -50,21 +51,48 @@ export { DEFAULT_PARAMS };
 
 export const useBioSimStore = create((set) => ({
   activeModule: 'osmosis-water-potential',
+  activeSubject: 'all',
   viewMode: '2d',
   isPlaying: true,
   speed: 1,
   language: initialSaved.language,
   sidebarOpen: true,
+  catalogSearch: '',
+  catalogSubjectFilter: 'all',
+  catalogSearchAcrossSubjects: true,
+  catalogLevelFilter: 'all',
+  catalogModeFilter: 'all',
   completedModules: initialSaved.completedModules,
   params: structuredClone(DEFAULT_PARAMS),
   resetTick: 0,
 
-  setActiveModule: (moduleId) => set({ activeModule: moduleId }),
+  setActiveModule: (moduleId) =>
+    set((state) => ({
+      activeModule: moduleId,
+      activeSubject:
+        CURRICULUM_TOPIC_MAP[moduleId]?.subjectId || state.activeSubject,
+    })),
+  setActiveSubject: (subjectId) => set({ activeSubject: subjectId }),
   setViewMode: (mode) => set({ viewMode: mode }),
   togglePlay: () => set((s) => ({ isPlaying: !s.isPlaying })),
   setSpeed: (speed) => set({ speed }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  setCatalogSearch: (catalogSearch) => set({ catalogSearch }),
+  setCatalogSubjectFilter: (catalogSubjectFilter) =>
+    set({ catalogSubjectFilter }),
+  setCatalogSearchAcrossSubjects: (catalogSearchAcrossSubjects) =>
+    set({ catalogSearchAcrossSubjects }),
+  setCatalogLevelFilter: (catalogLevelFilter) => set({ catalogLevelFilter }),
+  setCatalogModeFilter: (catalogModeFilter) => set({ catalogModeFilter }),
+  clearCatalogFilters: () =>
+    set({
+      catalogSearch: '',
+      catalogSubjectFilter: 'all',
+      catalogSearchAcrossSubjects: true,
+      catalogLevelFilter: 'all',
+      catalogModeFilter: 'all',
+    }),
 
   toggleLanguage: () =>
     set((s) => {

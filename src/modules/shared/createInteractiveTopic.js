@@ -1,0 +1,55 @@
+export function createInteractiveTopic({
+  id,
+  tier,
+  order,
+  iconName,
+  accent,
+  category,
+  difficulty,
+  readTime,
+  title,
+  description,
+  learningFocus,
+  interactiveTypes = ['simulation', 'visualizer', 'practice'],
+  keywords,
+  analogy,
+  sliders,
+  presets,
+  inBrief,
+  quiz,
+  activity,
+  reportSummary,
+}) {
+  const defaults = Object.fromEntries(
+    sliders.map((slider) => [slider.key, slider.defaultValue])
+  );
+  return {
+    DEFAULT_PARAMS: defaults,
+    CONFIG: {
+      id,
+      tier: tier === 'advanced' ? 'advance' : tier,
+      order,
+      iconName,
+      accent,
+      category,
+      difficulty,
+      readTime,
+      title,
+      description,
+      learningFocus,
+      interactiveTypes,
+      keywords,
+      tags: keywords,
+      keyParameters: sliders.map(({ label }) => label),
+      analogy,
+      sliders: sliders.map(({ defaultValue, ...slider }) => slider),
+      presets,
+      inBrief,
+      quiz,
+      activity: {
+        ...activity,
+        reportSummary,
+      },
+    },
+  };
+}

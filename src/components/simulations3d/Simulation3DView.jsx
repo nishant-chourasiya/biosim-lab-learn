@@ -50,6 +50,7 @@ export default function Simulation3DView({ moduleId, params, isPlaying, speed, r
 
           <Suspense fallback={null}>
             <LazyScene
+              moduleId={moduleId}
               params={params}
               isPlaying={isPlaying}
               speed={speed}

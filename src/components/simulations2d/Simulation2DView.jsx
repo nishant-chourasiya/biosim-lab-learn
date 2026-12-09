@@ -13,6 +13,7 @@ export default function Simulation2DView({ moduleId, params, isPlaying, speed, l
       }
     >
       <LazyCanvas
+        moduleId={moduleId}
         params={params}
         isPlaying={isPlaying}
         speed={speed}
