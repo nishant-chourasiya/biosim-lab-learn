@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Sitemap: http://biosim-lab-learn.vercel.app/sitemap.xml
+
+
